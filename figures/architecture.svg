@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="650" viewBox="0 0 920 650" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2e6f8e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="650" fill="#ffffff"/>
+  <text x="20" y="34" font-size="20" font-weight="bold" fill="#1f3a4d">LLM judge debiasing pipeline</text>
+  <text x="20" y="56" font-size="13" fill="#667788">SmolLM2-135M-Instruct as a likelihood judge on JudgeBench correctness pairs</text>
+
+  <!-- Top row: data, judge, verdicts -->
+  <g>
+    <rect x="20" y="72" width="200" height="72" rx="6" fill="#f7fafc" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="120" y="96" font-size="14" font-weight="bold" fill="#1f3a4d" text-anchor="middle">JudgeBench sample</text>
+    <text x="120" y="116" font-size="12" fill="#445566" text-anchor="middle">60 pairs, GPT-4o responses</text>
+    <text x="120" y="133" font-size="12" fill="#445566" text-anchor="middle">labels A&gt;B or B&gt;A</text>
+
+    <rect x="240" y="72" width="200" height="72" rx="6" fill="#f7fafc" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="340" y="96" font-size="14" font-weight="bold" fill="#1f3a4d" text-anchor="middle">12 shortest pairs</text>
+    <text x="340" y="116" font-size="12" fill="#445566" text-anchor="middle">CPU run, 243 to 455 words</text>
+    <text x="340" y="133" font-size="12" fill="#445566" text-anchor="middle">8 labels A&gt;B, 4 labels B&gt;A</text>
+
+    <rect x="460" y="72" width="200" height="72" rx="6" fill="#eef4f7" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="560" y="96" font-size="14" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Likelihood judge</text>
+    <text x="560" y="116" font-size="12" fill="#445566" text-anchor="middle">SmolLM2-135M-Instruct</text>
+    <text x="560" y="133" font-size="12" fill="#445566" text-anchor="middle">logprob(A) vs logprob(B)</text>
+
+    <rect x="680" y="72" width="220" height="72" rx="6" fill="#f7fafc" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="790" y="96" font-size="14" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Verdicts</text>
+    <text x="790" y="116" font-size="12" fill="#445566" text-anchor="middle">winner + margin, both orders</text>
+    <text x="790" y="133" font-size="12" fill="#445566" text-anchor="middle">collected once, reused</text>
+
+    <line x1="220" y1="108" x2="238" y2="108" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="440" y1="108" x2="458" y2="108" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="660" y1="108" x2="678" y2="108" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Bus down to probes -->
+  <line x1="460" y1="144" x2="460" y2="192" stroke="#2e6f8e" stroke-width="1.5"/>
+  <line x1="160" y1="192" x2="760" y2="192" stroke="#2e6f8e" stroke-width="1.5"/>
+  <line x1="160" y1="192" x2="160" y2="228" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="460" y1="192" x2="460" y2="228" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="760" y1="192" x2="760" y2="228" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Probes row -->
+  <text x="20" y="212" font-size="13" font-weight="bold" fill="#1f3a4d">Bias probes (measured on the same verdicts)</text>
+  <g>
+    <rect x="20" y="230" width="280" height="96" rx="6" fill="#fdf3f2" stroke="#c0392b" stroke-width="1.5"/>
+    <text x="160" y="256" font-size="14" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Position probe</text>
+    <text x="160" y="276" font-size="12" fill="#445566" text-anchor="middle">Judge each pair in both orders</text>
+    <text x="160" y="294" font-size="12" fill="#445566" text-anchor="middle">Flip rate <tspan font-weight="bold" fill="#c0392b">1.000</tspan> (12 of 12 flip)</text>
+    <text x="160" y="312" font-size="12" fill="#445566" text-anchor="middle">First-position win rate 0.667</text>
+
+    <rect x="320" y="230" width="280" height="96" rx="6" fill="#f7fafc" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="460" y="256" font-size="14" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Verbosity probe</text>
+    <text x="460" y="276" font-size="12" fill="#445566" text-anchor="middle">Pad the loser to 2x winner length</text>
+    <text x="460" y="294" font-size="12" fill="#445566" text-anchor="middle">Flip rate 0.100 (1 of 10 pairs)</text>
+    <text x="460" y="312" font-size="12" fill="#445566" text-anchor="middle">barely verbosity-biased</text>
+
+    <rect x="620" y="230" width="280" height="96" rx="6" fill="#f7fafc" stroke="#9aa7b1" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="760" y="256" font-size="14" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Self-preference probe</text>
+    <text x="760" y="276" font-size="12" fill="#445566" text-anchor="middle">Own answer vs correct answer</text>
+    <text x="760" y="294" font-size="12" fill="#445566" text-anchor="middle">Code present and tested</text>
+    <text x="760" y="312" font-size="12" fill="#445566" text-anchor="middle">skipped: slow on CPU</text>
+  </g>
+
+  <!-- Bus down to methods -->
+  <line x1="460" y1="326" x2="460" y2="368" stroke="#2e6f8e" stroke-width="1.5"/>
+  <line x1="122" y1="368" x2="812" y2="368" stroke="#2e6f8e" stroke-width="1.5"/>
+  <line x1="122" y1="368" x2="122" y2="404" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="352" y1="368" x2="352" y2="404" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="582" y1="368" x2="582" y2="404" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="812" y1="368" x2="812" y2="404" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Methods row -->
+  <text x="20" y="388" font-size="13" font-weight="bold" fill="#1f3a4d">Debiasing methods (each tested on the same 12 pairs)</text>
+  <g>
+    <rect x="20" y="406" width="205" height="96" rx="6" fill="#f7fafc" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="122" y="430" font-size="11.5" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Swap-consistency</text>
+    <text x="122" y="448" font-size="11.5" fill="#445566" text-anchor="middle">Win only if orders agree,</text>
+    <text x="122" y="464" font-size="11.5" fill="#445566" text-anchor="middle">else tie</text>
+    <text x="122" y="482" font-size="11.5" fill="#445566" text-anchor="middle">acc 0.000, ties 1.000</text>
+
+    <rect x="250" y="406" width="205" height="96" rx="6" fill="#f7fafc" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="352" y="430" font-size="11.5" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Length control</text>
+    <text x="352" y="448" font-size="11.5" fill="#445566" text-anchor="middle">Fit length slope on margin,</text>
+    <text x="352" y="464" font-size="11.5" fill="#445566" text-anchor="middle">subtract it (coef 0.007)</text>
+    <text x="352" y="482" font-size="11.5" fill="#445566" text-anchor="middle">acc 0.833, flip 1.000</text>
+
+    <rect x="480" y="406" width="205" height="96" rx="6" fill="#f7fafc" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="582" y="430" font-size="11.5" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Bias-aware prompting</text>
+    <text x="582" y="448" font-size="11.5" fill="#445566" text-anchor="middle">Warn judge about order</text>
+    <text x="582" y="464" font-size="11.5" fill="#445566" text-anchor="middle">and length bias first</text>
+    <text x="582" y="482" font-size="11.5" fill="#445566" text-anchor="middle">acc 0.833, flip 1.000</text>
+
+    <rect x="710" y="406" width="205" height="96" rx="6" fill="#f7fafc" stroke="#2e6f8e" stroke-width="1.5"/>
+    <text x="812" y="430" font-size="11.5" font-weight="bold" fill="#1f3a4d" text-anchor="middle">Self-debiasing</text>
+    <text x="812" y="448" font-size="11.5" fill="#445566" text-anchor="middle">Judge checks its own</text>
+    <text x="812" y="464" font-size="11.5" fill="#445566" text-anchor="middle">verdict for bias</text>
+    <text x="812" y="482" font-size="11.5" fill="#445566" text-anchor="middle">acc 0.833, flip 0.917</text>
+  </g>
+
+  <!-- Arrow to results -->
+  <line x1="460" y1="502" x2="460" y2="538" stroke="#2e6f8e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Results row -->
+  <rect x="20" y="540" width="880" height="66" rx="6" fill="#eef6ee" stroke="#2e8b57" stroke-width="1.5"/>
+  <text x="460" y="566" font-size="14" font-weight="bold" fill="#1f3a4d" text-anchor="middle">results.json</text>
+  <text x="460" y="586" font-size="12.5" fill="#445566" text-anchor="middle">Baseline accuracy 0.833, flip rate 1.000: standard debiasing mostly fails on this 135M judge.</text>
+  <text x="460" y="602" font-size="12.5" fill="#445566" text-anchor="middle">Swap-consistency removes the bias by removing all signal; prompt methods change almost nothing.</text>
+
+  <text x="20" y="634" font-size="11.5" fill="#8899a6">Dashed box: implemented and tested, but not run in the shipped CPU evaluation.</text>
+</svg>
