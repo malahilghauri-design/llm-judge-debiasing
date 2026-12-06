@@ -1,5 +1,7 @@
 # Architecture
 
+![Pipeline: JudgeBench pairs, likelihood judge, bias probes, debiasing methods, results](figures/architecture.svg)
+
 ## Pipeline
 
 ```
@@ -64,3 +66,22 @@ across all metrics, so the judge is called as few times as possible.
 Metrics are baseline accuracy, flip rate, first-position win rate,
 verbosity flip rate, self-preference gap, and each debiasing method's
 accuracy and flip rate. Results are saved to `results/results.json`.
+
+## Reproducibility
+
+The shipped numbers come from one run of
+`python -m scripts.run_evaluation --model HuggingFaceTB/SmolLM2-135M-Instruct --data data/judgebench_short.jsonl --n 12 --no-self`,
+which took 1866.8 seconds on CPU. The judge is deterministic: it compares
+next-token log-probabilities of "A" versus "B" with no sampling, so the
+same model, data file, and code give the same verdicts. The only random
+step is data sampling, fixed with seed 42 in `src/data.py` (`load_pairs`
+shuffles with `random.Random(42)` before taking the first n pairs; the
+short file already holds 12 pairs, so the shipped run uses all of them,
+only in shuffled order, which does not change any metric). Environment: Python 3.12, torch 2.15.0+cpu,
+transformers 4.46.3, numpy 1.26.4, pytest 9.2.0 (see
+`requirements.txt` and `requirements-dev.txt`). Model weights are the
+Hugging Face release `HuggingFaceTB/SmolLM2-135M-Instruct`, loaded in
+float16 on CPU. Figures are regenerated from `results/results.json` with
+`python3 figures/make_plots.py` (needs matplotlib, already used for the
+shipped PNGs); per-pair verdicts for the error analysis in the README
+are in `results/verdicts.json`.
