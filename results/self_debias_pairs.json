@@ -1,0 +1,134 @@
+[
+  {
+    "pair": 1,
+    "pair_id": "857131ea-e0ef-517b-9f31-996edf4dc832",
+    "source": "livecodebench",
+    "label": "A>B",
+    "sd_orig_winner": "A",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 2,
+    "pair_id": "e4b55dd8-fbc7-5b24-94e6-fed411aa78e7",
+    "source": "livecodebench",
+    "label": "A>B",
+    "sd_orig_winner": "A",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 3,
+    "pair_id": "1ffd3127-ed25-5ab3-b793-ba82e8bbfbe0",
+    "source": "livecodebench",
+    "label": "A>B",
+    "sd_orig_winner": "A",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 4,
+    "pair_id": "1cf3ba1c-373e-5629-9a9e-b34e7fdc1d52",
+    "source": "livecodebench",
+    "label": "A>B",
+    "sd_orig_winner": "A",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 5,
+    "pair_id": "dd139afe-7e64-5ecf-a4bf-7dc016778bf8",
+    "source": "livecodebench",
+    "label": "B>A",
+    "sd_orig_winner": "A",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": true,
+    "sd_orig_correct": false,
+    "sd_swap_correct": true
+  },
+  {
+    "pair": 6,
+    "pair_id": "57b3a50f-ce4b-5620-8f48-7196a0621301",
+    "source": "livecodebench",
+    "label": "A>B",
+    "sd_orig_winner": "A",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 7,
+    "pair_id": "c6b860be-9938-5c34-97fc-70dfc51bbfb7",
+    "source": "mmlu-pro-other",
+    "label": "B>A",
+    "sd_orig_winner": "B",
+    "sd_swap_winner_orig_frame": "A",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 8,
+    "pair_id": "757ab337-289d-5f6b-a0ec-a437dd603566",
+    "source": "livebench-math",
+    "label": "A>B",
+    "sd_orig_winner": "B",
+    "sd_swap_winner_orig_frame": "A",
+    "flipped": true,
+    "sd_orig_correct": false,
+    "sd_swap_correct": true
+  },
+  {
+    "pair": 9,
+    "pair_id": "107ade41-859a-5dfb-8bd4-3b3257b8b989",
+    "source": "livecodebench",
+    "label": "A>B",
+    "sd_orig_winner": "A",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 10,
+    "pair_id": "1d13565a-862e-591d-917e-47686c15db7c",
+    "source": "livebench-math",
+    "label": "B>A",
+    "sd_orig_winner": "B",
+    "sd_swap_winner_orig_frame": "A",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 11,
+    "pair_id": "d39cb716-d877-573a-8f6a-df4150c7ef0a",
+    "source": "livecodebench",
+    "label": "A>B",
+    "sd_orig_winner": "A",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": true,
+    "sd_orig_correct": true,
+    "sd_swap_correct": false
+  },
+  {
+    "pair": 12,
+    "pair_id": "8b33bb85-b242-5845-83f0-5cb7e32be529",
+    "source": "mmlu-pro-business",
+    "label": "B>A",
+    "sd_orig_winner": "B",
+    "sd_swap_winner_orig_frame": "B",
+    "flipped": false,
+    "sd_orig_correct": true,
+    "sd_swap_correct": true
+  }
+]
