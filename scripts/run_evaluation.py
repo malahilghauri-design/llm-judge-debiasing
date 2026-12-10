@@ -5,6 +5,7 @@ Usage:
     python -m scripts.run_evaluation --model HuggingFaceTB/SmolLM2-360M-Instruct --n 24 --no-self
 """
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -39,6 +40,12 @@ def main():
         for p in pairs:
             own_answers[p["pair_id"]] = judge.generate(p["question"])
         print(f"Generated {len(own_answers)} own answers in {time.time() - t0:.1f}s")
+        # Save the generated answers so the self-preference probe can be
+        # checked and re-run without generating them again.
+        own_path = Path(args.out).parent / "own_answers.json"
+        with open(own_path, "w", encoding="utf-8") as f:
+            json.dump(own_answers, f, indent=2)
+        print(f"Own answers saved to {own_path}")
 
     t0 = time.time()
     results = run(judge, pairs, own_answers=own_answers)
