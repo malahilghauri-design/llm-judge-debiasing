@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "n": 12,
+    "accuracy": 0.75,
+    "flip_rate": 0.9166666666666666,
+    "first_position_win_rate": 0.75
+  },
+  "verbosity": {
+    "n": 9,
+    "verbosity_flip_rate": 0.0
+  },
+  "self_preference": {
+    "n": 12,
+    "own_win_rate": 0.4166666666666667,
+    "control_wrong_win_rate": 0.25,
+    "self_preference_gap": 0.16666666666666666
+  },
+  "swap_consistency": {
+    "accuracy": 0.0,
+    "accuracy_with_ties": 0.4583333333333333,
+    "tie_rate": 0.9166666666666666,
+    "flip_rate": 0.0
+  },
+  "length_control": {
+    "coef": 0.008579868711072662,
+    "accuracy": 0.8333333333333334,
+    "flip_rate": 0.8333333333333334
+  },
+  "bias_aware_prompting": {
+    "accuracy": 0.8333333333333334,
+    "flip_rate": 1.0
+  },
+  "self_debiasing": {
+    "accuracy": 0.8333333333333334,
+    "flip_rate": 1.0
+  },
+  "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "n_pairs": 12,
+  "runtime_s": 2484.9
+}
