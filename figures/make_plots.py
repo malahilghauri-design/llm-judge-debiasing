@@ -97,13 +97,18 @@ def plot_accuracy_vs_flip(res):
 
 def plot_bias_probes(res):
     """Horizontal bars: the three measured bias rates."""
+    n = res["baseline"]["n"]
+    n_verb = res["verbosity"]["n"]
+    flips = round(res["baseline"]["flip_rate"] * n)
+    first_wins = round(res["baseline"]["first_position_win_rate"] * n)
+    verb_flips = round(res["verbosity"]["verbosity_flip_rate"] * n_verb)
     items = [
         ("Position flip rate", res["baseline"]["flip_rate"],
-         "12 of 12 pairs flip on swap", FLIP_COLOR),
+         f"{flips} of {n} pairs flip on swap", FLIP_COLOR),
         ("First-position win rate", res["baseline"]["first_position_win_rate"],
-         "first answer wins 8 of 12", "#d68910"),
+         f"first answer wins {first_wins} of {n}", "#d68910"),
         ("Verbosity flip rate", res["verbosity"]["verbosity_flip_rate"],
-         "1 of 10 flips when loser is padded", GOOD_COLOR),
+         f"{verb_flips} of {n_verb} flip when loser is padded", GOOD_COLOR),
     ]
     names = [i[0] for i in items]
     vals = [i[1] for i in items]
