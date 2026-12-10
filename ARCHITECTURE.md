@@ -54,9 +54,9 @@ Four methods from the literature, each tested on the same pairs:
 2. **Length control** (Dubois et al. 2024, length-controlled AlpacaEval
    idea): fit the slope of the judge margin on the length difference and
    subtract that effect from the margin.
-3. **Bias-aware prompting** (Yin et al. 2025): warn the judge about order
+3. **Bias-aware prompting** (Yin et al. 2026): warn the judge about order
    and length bias before it judges.
-4. **Self-debiasing** (Yin et al. 2025): ask the judge to check its own
+4. **Self-debiasing** (Yin et al. 2026): ask the judge to check its own
    judgment for bias before answering.
 
 ## Evaluation (`src/evaluate.py`)
@@ -69,11 +69,17 @@ accuracy and flip rate. Results are saved to `results/results.json`.
 
 ## Reproducibility
 
-The shipped numbers come from one run of
-`python -m scripts.run_evaluation --model HuggingFaceTB/SmolLM2-135M-Instruct --data data/judgebench_short.jsonl --n 12 --no-self`,
-which took 1866.8 seconds on CPU. The judge is deterministic: it compares
+The shipped numbers come from the 9 Dec 2026 run of
+`python -m scripts.run_evaluation --model HuggingFaceTB/SmolLM2-135M-Instruct --data data/judgebench_short.jsonl --n 12`,
+which took 2484.9 seconds for judging plus about 68 minutes to generate
+the judge's own answers. The earlier runs used `--no-self` and took
+1866.8 seconds on CPU. The judge is deterministic for a fixed
+environment: it compares
 next-token log-probabilities of "A" versus "B" with no sampling, so the
-same model, data file, and code give the same verdicts. The only random
+same model, data file, code, and library versions give the same verdicts.
+The 9 Dec run used transformers 5.26.0 against the pinned 4.46.3, and
+its headline numbers differ slightly from the earlier runs for that
+reason (see README Limitations). The only random
 step is data sampling, fixed with seed 42 in `src/data.py` (`load_pairs`
 shuffles with `random.Random(42)` before taking the first n pairs; the
 short file already holds 12 pairs, so the shipped run uses all of them,
@@ -82,6 +88,6 @@ transformers 4.46.3, numpy 1.26.4, pytest 9.2.0 (see
 `requirements.txt` and `requirements-dev.txt`). Model weights are the
 Hugging Face release `HuggingFaceTB/SmolLM2-135M-Instruct`, loaded in
 float16 on CPU. Figures are regenerated from `results/results.json` with
-`python3 figures/make_plots.py` (needs matplotlib, already used for the
-shipped PNGs); per-pair verdicts for the error analysis in the README
+`python3 figures/make_plots.py` (needs matplotlib, pinned in
+`requirements-dev.txt`); per-pair verdicts for the error analysis in the README
 are in `results/verdicts.json`.

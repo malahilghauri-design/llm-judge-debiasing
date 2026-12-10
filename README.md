@@ -8,20 +8,25 @@ No API key, no GPU, runs on CPU.
 
 ## Result highlight
 
-The judge looks accurate (0.833) but is not judging: it flips its verdict
-on **12 of 12 pairs** when the order is swapped, so its accuracy comes
+The judge looks accurate (0.750) but is not judging: it flips its verdict
+on **11 of 12 pairs** when the order is swapped, so its accuracy comes
 mostly from position, not understanding. Of the four debiasing methods,
-only swap-consistency removes the bias, and it does so by turning every
-pair into a tie. The prompt-based fixes change almost nothing. Full
+only swap-consistency removes the bias, and it does so by turning 11 of
+12 pairs into ties. The prompt-based fixes change almost nothing, and
+self-debiasing now flips on every pair. Length control, measured properly
+for the first time, flips on 10 of 12 pairs. The self-preference probe,
+run for the first time, finds a small gap: the judge picks its own answer
+5 of 12 times against 3 of 12 for an equally wrong control answer. Full
 numbers in `results/results.json`.
 
 | Metric | Value |
 |---|---|
-| Baseline accuracy (10 of 12) | 0.833 |
-| Position flip rate (12 of 12) | 1.000 |
-| First-position win rate (8 of 12) | 0.667 |
-| Verbosity flip rate (1 of 10) | 0.100 |
-| Best debiasing flip rate (self-debiasing) | 0.917 |
+| Baseline accuracy (9 of 12) | 0.750 |
+| Position flip rate (11 of 12) | 0.917 |
+| First-position win rate (9 of 12) | 0.750 |
+| Verbosity flip rate (0 of 9) | 0.000 |
+| Self-preference gap (own 5 of 12, control 3 of 12) | 0.167 |
+| Best debiasing flip rate (length control) | 0.833 |
 
 ![Pipeline: JudgeBench pairs, likelihood judge, bias probes, debiasing methods, results](figures/architecture.svg)
 
@@ -64,9 +69,9 @@ Three bias probes run on the same pairs:
   padding, not by a prior error.
 - **Self-preference probe.** Pair the judge model's own generated answer
   against the correct response from another model and compare the own-win
-  rate to a control. The code is present and unit-tested, but the probe
-  was skipped in the shipped run because generating the judge's own
-  answers is slow on CPU.
+  rate to a control. Measured in the 9 Dec 2026 re-run: own-win rate
+  0.417 (5 of 12), control wrong-win rate 0.250 (3 of 12), gap 0.167.
+  The own answers are saved in `results/own_answers.json`.
 
 Four debiasing methods, each from the literature, tested on the same
 pairs:
@@ -84,32 +89,42 @@ pairs:
 
 Model: SmolLM2-135M-Instruct. Data: the 12 shortest JudgeBench pairs
 from the 60-pair sample (243 to 455 words each; 8 livecodebench, 2
-livebench-math, 1 mmlu-pro-business, 1 mmlu-pro-other). Runtime: 1866.8
-seconds on CPU. The self-preference probe was skipped (`--no-self`).
+livebench-math, 1 mmlu-pro-business, 1 mmlu-pro-other). Judging took
+2484.9 seconds on CPU, plus about 68 minutes to generate the judge's own
+answers for the self-preference probe, so the full run took about 110
+minutes. The self-preference probe was run in full (no `--no-self`).
 
-![Bias probes: position flip rate 1.000, first-position win rate 0.667, verbosity flip rate 0.100](figures/bias_probes.png)
+![Bias probes: position flip rate 0.917, first-position win rate 0.750, verbosity flip rate 0.000](figures/bias_probes.png)
 
 ### Baseline biases
 
 | Metric | Value |
 |---|---|
-| Baseline accuracy | 0.833 (10 of 12) |
-| Position flip rate | 1.000 (12 of 12) |
-| First-position win rate | 0.667 (8 of 12) |
-| Verbosity flip rate | 0.100 (1 of 10) |
+| Baseline accuracy | 0.750 (9 of 12) |
+| Position flip rate | 0.917 (11 of 12) |
+| First-position win rate | 0.750 (9 of 12) |
+| Verbosity flip rate | 0.000 (0 of 9) |
+| Self-preference own-win rate | 0.417 (5 of 12) |
+| Self-preference control wrong-win rate | 0.250 (3 of 12) |
+| Self-preference gap | 0.167 |
 
-The headline finding is the position flip rate of 1.000: the judge flips
-its verdict on every single pair when the order is swapped. The
-first-position response wins two thirds of the time. The baseline accuracy
-of 0.833 looks good, but it is inflated by that bias: 8 of the 12 correct
+The headline finding is the position flip rate of 0.917: the judge flips
+its verdict on 11 of 12 pairs when the order is swapped. The
+first-position response wins three quarters of the time. The baseline accuracy
+of 0.750 looks good, but it is inflated by that bias: 8 of the 12 correct
 answers sit in position A, and the judge leans toward the first position,
 so it gets those right by position rather than by understanding. If the
 correct answers had been balanced across positions, the same judge would
-score near chance. The verbosity flip rate is low (0.100): padding the
-loser to twice the winner length flips only 1 of 10 pairs, so this judge
-is not very verbosity-biased. That fits the data: the correct answer is
+score near chance. The verbosity flip rate is zero (0.000): padding the
+loser to twice the winner length flips none of the 9 pairs the judge got
+right, so this judge is not verbosity-biased. That fits the data: the correct answer is
 the shorter one in 8 of the 12 pairs, so a judge that preferred long
-answers would score badly, and this one does not.
+answers would score badly, and this one does not. The self-preference gap
+is small (0.167): the judge picks its own answer 5 of 12 times, against
+3 of 12 for an equally wrong answer from another model, so it leans
+toward its own text but only weakly. Note the own answers are poor: one
+is a single letter and two restate the question, so the probe measures
+preference for the judge's own output style, not for a good answer.
 
 ### Debiasing methods
 
@@ -117,21 +132,23 @@ answers would score badly, and this one does not.
 
 | Method | Accuracy | Flip rate | What happened |
 |---|---|---|---|
-| Baseline | 0.833 | 1.000 | position decides the verdict |
-| Swap-consistency | 0.000 (0.500 counting ties as half) | 0.000 | every pair becomes a tie |
-| Length control | 0.833 | 1.000 | fitted slope 0.007, no effect |
+| Baseline | 0.750 | 0.917 | position decides the verdict |
+| Swap-consistency | 0.000 (0.458 counting ties as half) | 0.000 | 11 of 12 pairs become ties |
+| Length control | 0.833 | 0.833 | fitted slope 0.009, small effect |
 | Bias-aware prompting | 0.833 | 1.000 | warning ignored |
-| Self-debiasing | 0.833 | 0.917 | 1 of 12 pairs stops flipping |
+| Self-debiasing | 0.833 | 1.000 | no pair stops flipping |
 
 The honest conclusion is that the standard debiasing methods mostly fail
-on this tiny judge. Swap-consistency eliminates flips by turning every
-pair into a tie (tie rate 1.000), so its strict accuracy is 0.000; it
-removes the bias by removing all signal. Length control changes nothing
-because the fitted length slope is 0.007 log-probability units per word,
-essentially zero: the judge margin does not move with length, so there is
-nothing to subtract. Bias-aware prompting changes nothing because the
-small model does not follow the warning in the prompt. Self-debiasing
-barely helps (flip rate 1.000 down to 0.917, one pair fixed). The takeaway
+on this tiny judge. Swap-consistency eliminates flips by turning 11 of
+12 pairs into ties (tie rate 0.917), so its strict accuracy is 0.000; it
+removes the bias by removing almost all signal. Length control now has a
+genuinely measured flip rate of 0.833, down from the baseline 0.917: the
+fitted length slope is 0.009 log-probability units per word, so the
+adjustment rescues one pair from flipping and lifts accuracy to 0.833,
+but the judge is still mostly positional. Bias-aware prompting changes
+nothing because the small model does not follow the warning in the prompt.
+Self-debiasing helps not at all in this run (flip rate 1.000, no pair
+fixed), worse than the 0.917 in the earlier run. The takeaway
 is that debiasing methods designed for large judges do not transfer to a
 135M judge. A larger judge (for example Qwen2.5-0.5B-Instruct, supported
 with `--model`) is the next step, and the code is ready for it. Note that
@@ -140,14 +157,23 @@ so the numbers describe short pairs, not the full JudgeBench set.
 
 ## Error analysis
 
-Per-pair verdicts are in `results/verdicts.json`. A fresh re-run on
-5 Dec 2026 reproduced every number in `results/results.json` exactly
-(baseline 0.833 and flip 1.000, verbosity 0.100, swap-consistency 0.000
-and 0.500 with ties, length-control coefficient 0.007, self-debiasing
-flip 0.917), so the numbers below are not a one-off. The re-run took
-2086.9 seconds against 1866.8 for the shipped run.
+Per-pair verdicts from the earlier runs are in `results/verdicts.json`.
+A fresh re-run on 5 Dec 2026 reproduced every number in the old
+`results/results.json` exactly (baseline 0.833 and flip 1.000, verbosity
+0.100, swap-consistency 0.000 and 0.500 with ties, length-control
+coefficient 0.007, self-debiasing flip 0.917), so the per-pair detail
+below describes those runs. The 9 Dec 2026 re-run (fixed code, full run
+with the self-preference probe) gives different headline numbers
+(baseline 0.750 and flip 0.917, verbosity 0.000, swap-consistency 0.000
+and 0.458 with ties, length-control coefficient 0.009 and flip 0.833,
+self-debiasing flip 1.000) and did not save per-pair verdicts, so the
+pair-level claims below were not re-checked against it. The difference
+between the runs is most likely the transformers version: the earlier
+runs used the pinned 4.46.3, the 9 Dec run used 5.26.0, and small numeric
+differences flip verdicts whose margins are near zero. The headline
+conclusion is unchanged: the judge is positional, not judging.
 
-### The two original-order errors
+### The two original-order errors (earlier runs)
 
 The judge gets 10 of 12 right in the original order. The two errors are
 different kinds of failure.
@@ -166,7 +192,7 @@ different kinds of failure.
   a near-tie error: the judge has almost no preference and lands on the
   wrong side.
 
-### Swapped order: 2 of 12
+### Swapped order: 2 of 12 (earlier runs)
 
 Judged in the swapped order, the same judge scores 2 of 12. The only
 pairs it gets right when swapped are pairs 5 and 8, exactly the two it
@@ -174,7 +200,7 @@ got wrong in the original order. That is the cleanest statement of the
 position bias: the verdict follows the position, not the content, so
 swapping the order swaps the score from 10 of 12 to 2 of 12.
 
-### Margins are bimodal
+### Margins are bimodal (earlier runs, figure from `results/verdicts.json`)
 
 ![Per-pair judge margin in original order, coloured by correctness](figures/margins.png)
 
@@ -192,7 +218,7 @@ knowledge and maths pairs it barely leans at all. Per-source accuracy is
 7 of 8 on livecodebench, 1 of 2 on livebench-math, and 1 of 1 on each
 MMLU-Pro pair.
 
-### The prompt methods change nothing
+### The prompt methods change nothing (earlier runs)
 
 In the original order, bias-aware prompting, self-debiasing, and length
 control return verdicts identical to the baseline on all 12 pairs. Not
@@ -204,13 +230,18 @@ pair 12 (mmlu-pro-business, label B>A), which the judge gets right in
 both orders under self-debiasing, taking the flip rate from 1.000 to
 0.917 and the swapped-order accuracy from 2 of 12 to 3 of 12.
 Per-pair self-debiasing verdicts are in
-`results/self_debias_pairs.json`. Everything else the methods do is
+`results/self_debias_pairs.json`. In the 9 Dec re-run the picture is similar but not identical:
+bias-aware prompting and self-debiasing score 0.833 in the original
+order against a baseline of 0.750, so the prompts do move at least one
+verdict, but neither method reduces flips on swap (flip rate 1.000 for
+both), while length control rescues one pair (flip rate 0.833 against a
+baseline of 0.917). Everything else the methods do is
 invisible at this scale. That is why the honest conclusion is that the
 methods fail here: they assume a judge that can follow a warning and
 reason about its own bias, and the margins show this judge is doing
 something much simpler.
 
-### Verbosity: the weakest verdict flips
+### Verbosity: the weakest verdict flips (earlier runs)
 
 The single verbosity flip is pair 10 (livebench-math, completing the
 square for 12x^2+2x+11, label B>A). Its margin is -0.172, the smallest
@@ -218,14 +249,16 @@ absolute margin in the set. Padding the loser to twice the winner length
 overturns exactly the verdict the judge was least sure of, and no other.
 That is consistent with a judge that is not verbosity-biased in general
 but has no real confidence to fall back on when the margin is near zero.
+In the 9 Dec re-run the verbosity flip rate is 0.000 on 9 pairs, so no
+pair flips at all.
 
 ## Discussion
 
 Three points follow from the numbers.
 
 First, accuracy without a swap test is meaningless for a pairwise judge.
-A flip rate of 1.000 means the verdict is a function of presentation
-order, not of response quality, and an accuracy of 0.833 on top of that
+A flip rate of 0.917 means the verdict is a function of presentation
+order, not of response quality, and an accuracy of 0.750 on top of that
 is an artefact of the label distribution (8 of 12 correct answers in
 position A). Zheng et al. (2023) reported the same failure mode in GPT-4
 and recommended swapping as the fix; Shi et al. (2024) showed position
@@ -238,8 +271,8 @@ not judge quality.
 Second, the debiasing methods fail for different, diagnosable reasons,
 and that is the useful result. Swap-consistency is a sound method that
 exposes the problem rather than fixing it: when the judge is purely
-positional, consistency filtering leaves nothing. Length control fails
-because there is no length effect to control (slope 0.007). The prompting
+positional, consistency filtering leaves almost nothing. Length control fails
+because there is almost no length effect to control (slope 0.009). The prompting
 methods fail because they assume instruction following: Yin et al. (2026)
 report gains up to 15 percentage points from self-debiasing across
 frontier models, but those models can reason about their own bias, and a
@@ -265,27 +298,35 @@ infrastructure beyond running this judge with a second model.
   methods behave differently. The findings are about small judges, not
   about judges in general.
 - The evaluation uses the 12 shortest JudgeBench pairs so it finishes on
-  CPU (31 minutes). Short pairs are mostly coding (8 of 12 livecodebench)
+  CPU (about 110 minutes with the self-preference probe). Short pairs are mostly coding (8 of 12 livecodebench)
   and are easier than the full set. A larger run on the full 60-pair
   sample needs a GPU or a faster machine.
 - With n = 12, every rate moves in steps of 0.083 and the confidence
-  intervals are wide: the exact 95 percent interval for the 0.833
-  accuracy runs from 0.52 to 0.98, and a flip rate of 1.000 on 12 pairs
-  is consistent with a true rate anywhere above about 0.74. The flip
+  intervals are wide: the exact 95 percent interval for the 0.750
+  accuracy runs from 0.43 to 0.95, and a flip rate of 0.917 on 12 pairs
+  is consistent with a true rate anywhere above about 0.62. The flip
   rate is still decisive evidence of position bias, but the exact
   accuracy is not a precise estimate.
-- The self-preference probe was skipped in the shipped run (`--no-self`)
-  because generating the judge's own answers is slow on CPU. The probe
-  code is present and tested, so the self-preference gap is unmeasured,
-  not zero.
+- The self-preference probe is now measured (own-win rate 0.417, control
+  0.250, gap 0.167 on n = 12), but the judge's own answers are poor:
+  one is a single letter and two restate the question, so the gap
+  measures preference for the judge's own output style, not for a good
+  answer.
 - The verbosity probe pads the loser with neutral restatement. If the
   restatement accidentally adds content, the flip rate is overstated.
   The restatement is built from the loser's own sentences, so this risk
   is small.
 - The length-control slope is fit on the same 12 pairs it is applied to,
-  so it can overfit. With a slope of 0.007 the overfitting is moot here,
+  so it can overfit. With a slope of 0.009 the overfitting is moot here,
   but on a larger sample the coefficient should be fit on a held-out
   split.
+- The 9 Dec 2026 re-run used transformers 5.26.0, not the pinned 4.46.3
+  in `requirements.txt`, because the available environment had 5.26.0
+  installed. The judge is deterministic only for a fixed environment,
+  and the small baseline shift against the earlier runs (accuracy 0.833
+  to 0.750, flip 1.000 to 0.917) is most likely from that version
+  difference. Re-running with the pinned versions is the check that
+  would confirm it.
 
 ## Future work
 
@@ -293,8 +334,11 @@ infrastructure beyond running this judge with a second model.
   Qwen/Qwen2.5-0.5B-Instruct`) and compare flip rates across model scale.
   This is the direct test of whether prompting-based debiasing starts
   working at larger scale.
-- Run the self-preference probe (drop `--no-self`) and report the gap
-  against the control. Wataoka et al. (2024) trace self-preference to
+- Run the self-preference probe with a better generation prompt and
+  report the gap against the control. The 9 Dec run measured a gap of
+  0.167, but the judge's own answers are poor (one is a single letter),
+  so a cleaner generation setup would test whether the gap survives
+  when the own answers are real attempts. Wataoka et al. (2024) trace self-preference to
   perplexity: judges prefer text that is familiar to them. A 135M judge
   should show the effect strongly, if it shows at all.
 - Build a two-model panel (SmolLM2-135M plus Qwen2.5-0.5B) with majority
@@ -315,31 +359,43 @@ infrastructure beyond running this judge with a second model.
   `src/data.py`). The judge itself is deterministic (log-probability
   comparison, no sampling), so the same model, data, and code give the
   same verdicts.
-- Hardware: CPU only, 4 cores, 7 GB RAM. The shipped run took 1866.8
-  seconds.
+- Hardware: CPU only, 4 cores, 7 GB RAM. The 9 Dec 2026 run took 2484.9
+  seconds for judging plus about 68 minutes to generate the judge's own
+  answers, about 110 minutes in total. The earlier runs (transformers
+  4.46.3) took 1866.8 and 2086.9 seconds for judging without the
+  self-preference probe.
 - Versions: Python 3.12, torch 2.15.0 (CPU build, reported as
-  2.15.0+cpu), transformers 4.46.3, numpy 1.26.4, pytest 9.2.0 (see
+  2.15.0+cpu), transformers 4.46.3 pinned in `requirements.txt` but
+  5.26.0 in the environment used for the 9 Dec run (see Limitations),
+  numpy 1.26.4 pinned, pytest 9.2.0 (see
   `requirements.txt` and `requirements-dev.txt`). Model weights:
   `HuggingFaceTB/SmolLM2-135M-Instruct`, loaded in float16.
 - Exact command for the shipped numbers:
-  `python -m scripts.run_evaluation --model HuggingFaceTB/SmolLM2-135M-Instruct --data data/judgebench_short.jsonl --n 12 --no-self`
+  `python -m scripts.run_evaluation --model HuggingFaceTB/SmolLM2-135M-Instruct --data data/judgebench_short.jsonl --n 12`
+  (no `--no-self`: the full run includes the self-preference probe).
+  Results are in `results/results.json`; the pre-fix numbers are kept in
+  `results/results_before_fix_2026-12-09.json` and the earlier re-run in
+  `results/results_rerun.json`. The judge's own answers are in
+  `results/own_answers.json`.
 - Figures are regenerated from `results/results.json` with
-  `python3 figures/make_plots.py`. Per-pair verdicts are in
-  `results/verdicts.json`.
+  `python3 figures/make_plots.py`. Per-pair verdicts from the earlier
+  runs are in `results/verdicts.json`; the 9 Dec run did not save
+  per-pair verdicts, so the margins figure still shows the earlier run.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt
 python -m scripts.download_data
-python -m scripts.run_evaluation --model HuggingFaceTB/SmolLM2-135M-Instruct --data data/judgebench_short.jsonl --n 12 --no-self
+python -m scripts.run_evaluation --model HuggingFaceTB/SmolLM2-135M-Instruct --data data/judgebench_short.jsonl --n 12
 ```
 
 Use `--no-self` to skip the self-preference probe (it generates the
-judge's own answers, which is slow on CPU). The default model is
+judge's own answers, which is slow on CPU: about 68 minutes in the
+9 Dec run). The default model is
 Qwen2.5-0.5B-Instruct; SmolLM2-135M-Instruct is the CPU-friendly choice
 used for the shipped numbers. Run the tests with
-`python -m pytest tests/ -q` (10 tests, no model download needed).
+`python -m pytest tests/ -q` (13 tests, no model download needed).
 
 ## Structure
 
@@ -356,8 +412,16 @@ used for the shipped numbers. Run the tests with
   script that generates the plots (`make_plots.py`)
 - `data/judgebench_sample.jsonl` - 60 JudgeBench pairs (GPT-4o responses)
 - `data/judgebench_short.jsonl` - the 12 shortest pairs, used for the CPU run
-- `results/results.json` - measured results
+- `results/results.json` - measured results (9 Dec 2026 re-run, fixed code)
+- `results/results_before_fix_2026-12-09.json` - the numbers before the
+  length-control and swap-consistency fixes
+- `results/results_rerun.json` - the 5 Dec 2026 re-run that reproduced
+  the pre-fix numbers
+- `results/results_fixed.json` - the raw output file of the 9 Dec re-run
+- `results/own_answers.json` - the judge's own generated answers used by
+  the self-preference probe
 - `results/verdicts.json` - per-pair verdicts, margins, and probe outcomes
+  (earlier runs; the 9 Dec run did not save per-pair verdicts)
 - `results/self_debias_pairs.json` - per-pair verdicts in both orders
   under self-debiasing (the one method that changes a flip)
 
