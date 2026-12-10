@@ -48,6 +48,43 @@ def _flip_rate(rows, key_orig, key_swap):
     return flips / len(rows) if rows else 0.0
 
 
+def _length_control_verdicts(rows, coef):
+    """Length-adjusted winners in the original frame, for both orders.
+
+    The swapped margin is in the swapped frame, so it is negated to express
+    it in the original frame before the same length adjustment is applied.
+    """
+    orig_winners = []
+    swap_winners = []
+    for r in rows:
+        p = r["pair"]
+        la, lb = word_count(p["response_a"]), word_count(p["response_b"])
+        adj_orig = length_adjusted_margin(r["v_orig"].margin, la, lb, coef)
+        orig_winners.append("A" if adj_orig > 0 else "B")
+        adj_swap = length_adjusted_margin(-r["v_swap"].margin, la, lb, coef)
+        swap_winners.append("A" if adj_swap > 0 else "B")
+    return orig_winners, swap_winners
+
+
+def _swap_consistency_flip_rate(rows):
+    """Measured flip rate of swap-consistency.
+
+    The combined verdict is computed once with the original order as the
+    reference and once with the swapped order as the reference, then the
+    two are compared in the same frame. A flip is a pair where the two
+    disagree. The rate is 0.0 when the rule is order-independent, but it
+    is computed from the verdicts, not written as a constant.
+    """
+    flips = 0
+    for r in rows:
+        v1 = swap_consistent(r["v_orig"].winner, r["v_swap"].winner)
+        v2 = swap_consistent(r["v_swap"].winner, r["v_orig"].winner)
+        v2_orig = "tie" if v2 == "tie" else ("B" if v2 == "A" else "A")
+        if v1 != v2_orig:
+            flips += 1
+    return flips / len(rows) if rows else 0.0
+
+
 def run(judge, pairs, own_answers=None):
     """Run all probes and debiasing methods. Returns a results dict."""
     labels = [p["label"] for p in pairs]
@@ -132,7 +169,7 @@ def run(judge, pairs, own_answers=None):
         "accuracy": accuracy(verdicts_swap, labels),
         "accuracy_with_ties": accuracy_with_ties(verdicts_swap, labels),
         "tie_rate": sum(1 for v in verdicts_swap if v == "tie") / len(verdicts_swap),
-        "flip_rate": 0.0,
+        "flip_rate": _swap_consistency_flip_rate(rows),
     }
 
     # Method 2: length control.
@@ -146,16 +183,14 @@ def run(judge, pairs, own_answers=None):
         la, lb = word_count(p["response_a"]), word_count(p["response_b"])
         len_diffs.append(la - lb if correct == "A" else lb - la)
     coef = fit_length_coef(margins, len_diffs)
-    verdicts_lc = []
-    for r in rows:
-        p = r["pair"]
-        la, lb = word_count(p["response_a"]), word_count(p["response_b"])
-        adj = length_adjusted_margin(r["v_orig"].margin, la, lb, coef)
-        verdicts_lc.append("A" if adj > 0 else "B")
+    verdicts_lc, verdicts_lc_swap = _length_control_verdicts(rows, coef)
+    lc_flips = sum(
+        1 for a, b in zip(verdicts_lc, verdicts_lc_swap) if a != b
+    )
     results["length_control"] = {
         "coef": coef,
         "accuracy": accuracy(verdicts_lc, labels),
-        "flip_rate": _flip_rate(rows, "v_orig", "v_swap"),
+        "flip_rate": lc_flips / len(verdicts_lc) if verdicts_lc else 0.0,
     }
 
     # Method 3: bias-aware prompting.

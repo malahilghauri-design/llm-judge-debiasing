@@ -6,9 +6,9 @@ Four methods, each from the literature, tested on the same pairs:
 2. Length control (Dubois et al. 2024, length-controlled AlpacaEval idea):
    estimate how much the judge margin moves with length difference and
    subtract that effect.
-3. Bias-aware prompting (Yin et al. 2025): warn the judge about order and
+3. Bias-aware prompting (Yin et al. 2026): warn the judge about order and
    length bias before it judges.
-4. Self-debiasing (Yin et al. 2025): after the first verdict, ask the judge
+4. Self-debiasing (Yin et al. 2026): after the first verdict, ask the judge
    to re-score with a prompt that asks it to check its own judgment for bias.
 """
 import numpy as np
