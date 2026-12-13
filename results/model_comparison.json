@@ -1,0 +1,66 @@
+{
+  "scope": "Both models float32 on CPU, both orders of the first 8 pairs in data/judgebench_short.jsonl. Conditions B0, P1 and P2 derived from the same two verdicts per pair, plus the verbosity probe. Prompting methods P3 and P4 and the self-preference probe are in results/results.json for SmolLM2-135M-Instruct.",
+  "run_date": "2026-12-12",
+  "models": [
+    {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "n_pairs": 8,
+      "dtype": "float32",
+      "baseline_accuracy": 0.875,
+      "baseline_accuracy_k": 7,
+      "baseline_accuracy_ci95": [
+        0.529,
+        0.978
+      ],
+      "position_flip_rate": 1.0,
+      "flips": 8,
+      "position_flip_ci95": [
+        0.676,
+        1.0
+      ],
+      "first_position_win_rate": 0.5,
+      "swap_consistency_accuracy": 0.0,
+      "swap_consistency_accuracy_with_ties": 0.5,
+      "swap_consistency_tie_rate": 1.0,
+      "length_control_coef": 0.0029,
+      "length_control_accuracy": 0.875,
+      "length_control_accuracy_k": 7,
+      "length_control_flip_rate": 0.75,
+      "verbosity_n": 7,
+      "verbosity_flip_rate": 0.429,
+      "judge_calls": 23,
+      "median_latency_s_per_call": 36.41,
+      "total_judging_s": 890.1
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "n_pairs": 8,
+      "dtype": "float32",
+      "baseline_accuracy": 0.625,
+      "baseline_accuracy_k": 5,
+      "baseline_accuracy_ci95": [
+        0.306,
+        0.863
+      ],
+      "position_flip_rate": 1.0,
+      "flips": 8,
+      "position_flip_ci95": [
+        0.676,
+        1.0
+      ],
+      "first_position_win_rate": 1.0,
+      "swap_consistency_accuracy": 0.0,
+      "swap_consistency_accuracy_with_ties": 0.5,
+      "swap_consistency_tie_rate": 1.0,
+      "length_control_coef": 0.05,
+      "length_control_accuracy": 0.75,
+      "length_control_accuracy_k": 6,
+      "length_control_flip_rate": 0.75,
+      "verbosity_n": 5,
+      "verbosity_flip_rate": 0.0,
+      "judge_calls": 21,
+      "median_latency_s_per_call": 25.34,
+      "total_judging_s": 721.1
+    }
+  ]
+}

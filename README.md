@@ -8,6 +8,12 @@ No API key, no GPU, runs on CPU.
 
 ## Result highlight
 
+**Best measured result first: the smaller judge, SmolLM2-135M-Instruct,
+scored accuracy 0.875 against Qwen2.5-0.5B-Instruct at 0.625 on the same
+8 pairs, but both judges flipped on every pair (flip rate 1.000, n=8), so
+neither is reliable. On the full 12-pair headline run, accuracy was 0.750
+with flip rate 0.917.**
+
 The judge looks accurate (0.750) but is not judging: it flips its verdict
 on **11 of 12 pairs** when the order is swapped, so its accuracy comes
 mostly from position, not understanding. Of the four debiasing methods,
@@ -27,6 +33,70 @@ numbers in `results/results.json`.
 | Verbosity flip rate (0 of 9) | 0.000 |
 | Self-preference gap (own 5 of 12, control 3 of 12) | 0.167 |
 | Best debiasing flip rate (length control) | 0.833 |
+
+### Conditions and method comparison
+
+One judge (SmolLM2-135M-Instruct), one testbed (the 12 shortest JudgeBench
+pairs), every condition scored on the same pairs in both orders. Rates
+carry Wilson 95 percent intervals from `results/headline_stats.csv`,
+rebuilt by `python -m scripts.run_stats`. The negative result first: no
+method makes this judge reliable. Swap-consistency removes flips only by
+turning 11 of 12 pairs into ties, and the two prompting methods flip on
+every pair.
+
+| Condition | Method | Accuracy (95% CI) | Flip rate (95% CI) | Judge calls per pair |
+|---|---|---|---|---|
+| B0 | Vanilla single order | 0.750, 9 of 12 (0.468 to 0.911) | 0.917, 11 of 12 (0.646 to 0.985) | 1, plus 1 swapped for the flip check |
+| P1 | Swap-consistency, tie on disagreement | 0.000 strict, 0.458 counting ties as half | 0.000, tie rate 0.917 (0.646 to 0.985) | 2 |
+| P2 | Length control, fitted slope 0.009 | 0.833, 10 of 12 (0.552 to 0.953) | 0.833, 10 of 12 (0.552 to 0.953) | 2 |
+| P3 | Bias-aware prompting | 0.833, 10 of 12 (0.552 to 0.953) | 1.000, 12 of 12 (0.758 to 1.000) | 2 |
+| P4 | Self-debiasing prompt | 0.833, 10 of 12 (0.552 to 0.953) | 1.000, 12 of 12 (0.758 to 1.000) | 2 |
+
+Cost, measured: the full n=12 run took 2484.9 seconds of judging on CPU
+plus about 68 minutes generating the judge own answers for the
+self-preference probe, about 110 minutes in total
+(`results/results.json`, `runtime_s`). Every debiasing condition costs
+exactly 2 judge calls per pair against 1 for a single vanilla verdict, so
+the accuracy gain from 0.750 to 0.833 costs double the calls and still
+leaves a flip rate of 0.833 or higher. There is no per-call fee: the judge
+is a local open-weight model.
+
+### Model comparison
+
+Measured 12 Dec 2026 by `python -m scripts.run_model_comparison`. Exact
+scope: SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct, both float32 on
+CPU, both orders of the first 8 pairs in `data/judgebench_short.jsonl`
+(4 livecodebench, 2 livebench-math, 1 mmlu-pro-other,
+1 mmlu-pro-business; labels 5 A>B, 3 B>A). Conditions B0, P1, and P2 are
+derived from the same two verdicts per pair, plus the verbosity probe.
+The prompting methods P3 and P4 and the self-preference probe are measured
+for SmolLM2 on all 12 pairs in the table above. The negative result: the
+larger judge is not better here. Qwen2.5-0.5B picks the first position on
+all 8 pairs, flips on all 8, and scores lower accuracy than SmolLM2 on
+these pairs, although the intervals overlap at n=8.
+
+| Model | Accuracy (95% CI) | Flip rate (95% CI) | First-position win | P1 tie rate | P2 accuracy / flip | Verbosity flip | Calls | Median s/call |
+|---|---|---|---|---|---|---|---|---|
+| SmolLM2-135M-Instruct | 0.875, 7 of 8 (0.529 to 0.978) | 1.000, 8 of 8 (0.676 to 1.000) | 0.500 | 1.000 | 0.875 / 0.750 | 0.429, 3 of 7 | 23 | 36.41 |
+| Qwen2.5-0.5B-Instruct | 0.625, 5 of 8 (0.306 to 0.863) | 1.000, 8 of 8 (0.676 to 1.000) | 1.000 | 1.000 | 0.750 / 0.750 | 0.000, 0 of 5 | 21 | 25.34 |
+
+Per-pair verdicts, margins, and latencies are in
+`results/model_comparison_raw.json`; the table rebuilds from
+`results/model_comparison.json` and `results/model_comparison.csv`.
+Latency was recorded on a shared CPU under varying load, so the seconds
+per call describe this run, not a clean speed ranking between the models.
+Total judging time was 890.1 seconds for SmolLM2 and 721.1 seconds for
+Qwen in this run. Note the SmolLM2 verbosity flip rate here (0.429 on
+7 pairs, float32, first 8 pairs) differs from the headline run (0.000 on
+9 pairs, float16, 12 pairs): different subset and dtype, both reported
+with their scope.
+
+![Judge model comparison: accuracy and position flip rate, same 8 pairs](figures/model_comparison.png)
+
+Claims and their evidence files are listed in
+[docs/CLAIMS_LEDGER.md](docs/CLAIMS_LEDGER.md). Seeds, environment, and
+entry points are in [REPRODUCIBILITY.md](REPRODUCIBILITY.md). Citation
+metadata is in [CITATION.cff](CITATION.cff).
 
 ![Pipeline: JudgeBench pairs, likelihood judge, bias probes, debiasing methods, results](figures/architecture.svg)
 
@@ -330,10 +400,10 @@ infrastructure beyond running this judge with a second model.
 
 ## Future work
 
-- Run the same evaluation with Qwen2.5-0.5B-Instruct (`--model
-  Qwen/Qwen2.5-0.5B-Instruct`) and compare flip rates across model scale.
-  This is the direct test of whether prompting-based debiasing starts
-  working at larger scale.
+- Extend the Qwen2.5-0.5B-Instruct comparison from the measured 8 pairs
+  (flip rate 1.000, see Model comparison above) to all 12 pairs and the
+  prompting methods P3 and P4. That is the direct test of whether
+  prompting-based debiasing starts working at larger scale.
 - Run the self-preference probe with a better generation prompt and
   report the gap against the control. The 9 Dec run measured a gap of
   0.167, but the judge's own answers are poor (one is a single letter),
@@ -424,6 +494,15 @@ used for the shipped numbers. Run the tests with
   (earlier runs; the 9 Dec run did not save per-pair verdicts)
 - `results/self_debias_pairs.json` - per-pair verdicts in both orders
   under self-debiasing (the one method that changes a flip)
+- `results/headline_stats.json`, `results/headline_stats.csv` - Wilson
+  95 percent intervals with counts for every headline rate, from
+  `scripts/run_stats.py`
+- `results/model_comparison.json`, `results/model_comparison.csv`,
+  `results/model_comparison_raw.json` - SmolLM2-135M vs Qwen2.5-0.5B on
+  the same 12 pairs, from `scripts/run_model_comparison.py`
+- `docs/CLAIMS_LEDGER.md` - every headline claim with evidence file and status
+- `REPRODUCIBILITY.md` - seeds, environment, entry points, artifact map
+- `CITATION.cff` - citation metadata
 
 ## References
 

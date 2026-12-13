@@ -1,0 +1,3 @@
+model,n_pairs,dtype,baseline_accuracy,baseline_accuracy_k,baseline_accuracy_ci95,position_flip_rate,flips,position_flip_ci95,first_position_win_rate,swap_consistency_accuracy,swap_consistency_accuracy_with_ties,swap_consistency_tie_rate,length_control_coef,length_control_accuracy,length_control_accuracy_k,length_control_flip_rate,verbosity_n,verbosity_flip_rate,judge_calls,median_latency_s_per_call,total_judging_s
+HuggingFaceTB/SmolLM2-135M-Instruct,8,float32,0.875,7,"[0.529, 0.978]",1.0,8,"[0.676, 1.0]",0.5,0.0,0.5,1.0,0.0029,0.875,7,0.75,7,0.429,23,36.41,890.1
+Qwen/Qwen2.5-0.5B-Instruct,8,float32,0.625,5,"[0.306, 0.863]",1.0,8,"[0.676, 1.0]",1.0,0.0,0.5,1.0,0.05,0.75,6,0.75,5,0.0,21,25.34,721.1

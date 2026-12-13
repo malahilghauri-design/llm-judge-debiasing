@@ -1,0 +1,15 @@
+metric,k,n,rate,ci95_low,ci95_high
+baseline_accuracy,9,12,0.75,0.468,0.911
+position_flip_rate,11,12,0.917,0.646,0.985
+first_position_win_rate,9,12,0.75,0.468,0.911
+verbosity_flip_rate,0,9,0.0,0.0,0.299
+self_preference_own_win_rate,5,12,0.417,0.193,0.68
+self_preference_control_wrong_win_rate,3,12,0.25,0.089,0.532
+swap_consistency_tie_rate,11,12,0.917,0.646,0.985
+swap_consistency_accuracy,0,12,0.0,0.0,0.242
+length_control_accuracy,10,12,0.833,0.552,0.953
+length_control_flip_rate,10,12,0.833,0.552,0.953
+bias_aware_prompting_accuracy,10,12,0.833,0.552,0.953
+bias_aware_prompting_flip_rate,12,12,1.0,0.758,1.0
+self_debiasing_accuracy,10,12,0.833,0.552,0.953
+self_debiasing_flip_rate,12,12,1.0,0.758,1.0

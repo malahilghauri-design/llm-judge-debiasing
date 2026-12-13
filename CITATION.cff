@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "LLM Judge Debiasing: do standard debiasing fixes work on a tiny open-weight judge?"
+authors:
+  - family-names: "Ghauri"
+    given-names: "Malahil"
+    affiliation: "The Islamia University of Bahawalpur"
+date-released: 2026-12-12
+license: MIT
+abstract: >-
+  Position, verbosity, and self-preference bias measured in
+  SmolLM2-135M-Instruct as a pairwise likelihood judge on 12 JudgeBench
+  correctness pairs, with four debiasing methods (swap-consistency, length
+  control, bias-aware prompting, self-debiasing) scored on the same pairs.
+  Baseline accuracy 0.750 with position flip rate 0.917 (11 of 12); no
+  method makes the tiny judge reliable.
+keywords:
+  - LLM as a judge
+  - position bias
+  - debiasing
+  - JudgeBench
+  - evaluation

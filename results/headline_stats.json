@@ -1,0 +1,148 @@
+{
+  "source": "results/results.json",
+  "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "n_pairs": 12,
+  "interval": "Wilson 95 percent",
+  "rows": [
+    {
+      "metric": "baseline_accuracy",
+      "k": 9,
+      "n": 12,
+      "rate": 0.75,
+      "wilson_ci95": [
+        0.468,
+        0.911
+      ]
+    },
+    {
+      "metric": "position_flip_rate",
+      "k": 11,
+      "n": 12,
+      "rate": 0.917,
+      "wilson_ci95": [
+        0.646,
+        0.985
+      ]
+    },
+    {
+      "metric": "first_position_win_rate",
+      "k": 9,
+      "n": 12,
+      "rate": 0.75,
+      "wilson_ci95": [
+        0.468,
+        0.911
+      ]
+    },
+    {
+      "metric": "verbosity_flip_rate",
+      "k": 0,
+      "n": 9,
+      "rate": 0.0,
+      "wilson_ci95": [
+        0.0,
+        0.299
+      ]
+    },
+    {
+      "metric": "self_preference_own_win_rate",
+      "k": 5,
+      "n": 12,
+      "rate": 0.417,
+      "wilson_ci95": [
+        0.193,
+        0.68
+      ]
+    },
+    {
+      "metric": "self_preference_control_wrong_win_rate",
+      "k": 3,
+      "n": 12,
+      "rate": 0.25,
+      "wilson_ci95": [
+        0.089,
+        0.532
+      ]
+    },
+    {
+      "metric": "swap_consistency_tie_rate",
+      "k": 11,
+      "n": 12,
+      "rate": 0.917,
+      "wilson_ci95": [
+        0.646,
+        0.985
+      ]
+    },
+    {
+      "metric": "swap_consistency_accuracy",
+      "k": 0,
+      "n": 12,
+      "rate": 0.0,
+      "wilson_ci95": [
+        0.0,
+        0.242
+      ]
+    },
+    {
+      "metric": "length_control_accuracy",
+      "k": 10,
+      "n": 12,
+      "rate": 0.833,
+      "wilson_ci95": [
+        0.552,
+        0.953
+      ]
+    },
+    {
+      "metric": "length_control_flip_rate",
+      "k": 10,
+      "n": 12,
+      "rate": 0.833,
+      "wilson_ci95": [
+        0.552,
+        0.953
+      ]
+    },
+    {
+      "metric": "bias_aware_prompting_accuracy",
+      "k": 10,
+      "n": 12,
+      "rate": 0.833,
+      "wilson_ci95": [
+        0.552,
+        0.953
+      ]
+    },
+    {
+      "metric": "bias_aware_prompting_flip_rate",
+      "k": 12,
+      "n": 12,
+      "rate": 1.0,
+      "wilson_ci95": [
+        0.758,
+        1.0
+      ]
+    },
+    {
+      "metric": "self_debiasing_accuracy",
+      "k": 10,
+      "n": 12,
+      "rate": 0.833,
+      "wilson_ci95": [
+        0.552,
+        0.953
+      ]
+    },
+    {
+      "metric": "self_debiasing_flip_rate",
+      "k": 12,
+      "n": 12,
+      "rate": 1.0,
+      "wilson_ci95": [
+        0.758,
+        1.0
+      ]
+    }
+  ]
+}
