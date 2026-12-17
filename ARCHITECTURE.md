@@ -91,3 +91,6 @@ float16 on CPU. Figures are regenerated from `results/results.json` with
 `python3 figures/make_plots.py` (needs matplotlib, pinned in
 `requirements-dev.txt`); per-pair verdicts for the error analysis in the README
 are in `results/verdicts.json`.
+
+## Documentation pass 17 Dec 2026
+Judge accuracy 0.750, flip rate 0.917; SmolLM2 0.875 vs Qwen 0.625 on 8 JudgeBench pairs.
