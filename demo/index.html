@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debiasing LLM as a Judge by Malahil Ghauri</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#0a1128;color:#eef2ff;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:repeating-linear-gradient(135deg,#facc151c 0 2px,transparent 2px 26px);pointer-events:none}
+.glow{position:fixed;width:46vw;height:46vw;border-radius:50%;filter:blur(100px);opacity:.32;pointer-events:none;animation:drift 13s ease-in-out infinite alternate}
+.g1{background:#facc15;right:-14vw;top:-16vw}.g2{background:#818cf8;left:-18vw;bottom:-22vw;animation-delay:-6s}
+@keyframes drift{to{transform:translate(-5vw,5vh) scale(1.14)}}
+main{position:relative;max-width:1160px;margin:auto;padding:30px 22px 72px}
+.top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#a9b4d8;font-size:13px;letter-spacing:.13em;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:52px 0 30px}
+h1{font-size:clamp(44px,7vw,82px);line-height:.96;margin:0 0 16px}h1 em{font-style:normal;color:#facc15}
+.tag{font-size:clamp(19px,2.6vw,27px);line-height:1.45;color:#a9b4d8;margin:0}
+.scene{background:#131e42dd;border:2px solid #facc1555;border-radius:8px;padding:20px;box-shadow:0 28px 70px #facc1530;animation:float 6s ease-in-out infinite}
+.scene svg{width:100%;height:auto;display:block}.scene p{text-align:center;font-weight:700;color:#facc15;margin:8px 0 2px;font-size:18px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.dash{stroke-dasharray:14 10;animation:dash 2.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-48}}
+.pulse{transform-origin:center;animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+.spin{transform-origin:160px 155px;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.tilt{transform-origin:160px 120px;animation:tilt 4s ease-in-out infinite}@keyframes tilt{50%{transform:rotate(3deg)}}
+.rise{transform-origin:bottom;animation:rise 2.8s ease-in-out infinite}@keyframes rise{50%{transform:scaleY(.82)}}
+.scan{animation:scan 3.4s ease-in-out infinite}@keyframes scan{50%{transform:translateY(165px)}}
+.q{padding:24px;border-left:7px solid #818cf8;background:#131e42dd;border-radius:8px;font-size:19px;line-height:1.65}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin:26px 0}
+.card{padding:22px;background:#131e42dd;border:1px solid #facc1544;border-top:7px solid var(--c);border-radius:8px;transition:.3s}
+.card:hover{transform:translateY(-7px) rotate(-.5deg);box-shadow:0 22px 48px #facc1533}
+.card span{color:#a9b4d8;text-transform:uppercase;letter-spacing:.1em;font-size:12px}.card strong{display:block;font-size:34px;margin:10px 0 6px;color:var(--c)}.card small{color:#a9b4d8;font-size:15px}
+h2{font-size:34px;margin:42px 0 18px}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.step{padding:22px;border-radius:8px;background:linear-gradient(150deg,var(--c),#818cf8);color:#fff;min-height:145px;transition:.3s}
+.step:hover{transform:translateY(-6px) scale(1.02)}.step b{font-size:42px;opacity:.55}.step h3{font-size:22px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;background:#131e42dd;border-radius:8px;overflow:hidden}
+th,td{padding:16px;text-align:left;border-bottom:1px solid #facc1533}th{background:#facc15;color:#fff}tr:hover td{background:#818cf818}
+.limit{margin-top:34px;padding:22px;border:2px dashed #f472b6;background:#131e42dd;border-radius:8px;line-height:1.65}
+footer{margin-top:42px;color:#a9b4d8;line-height:1.7}footer a{color:#facc15;font-weight:700}
+.reveal{opacity:0;transform:translateY(24px);transition:.75s}.reveal.on{opacity:1;transform:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style></head><body><div class="glow g1"></div><div class="glow g2"></div><main>
+<div class="top"><span>Malahil Ghauri</span><span>BS Artificial Intelligence student</span><span>Measured results, honest limits</span></div>
+<section class="hero"><div><h1>Debiasing LLM as a Judge</h1><p class="tag">When the judge changes its mind because the order changed.</p></div>
+<div class="scene"><svg viewBox="0 0 320 310" role="img" aria-label="scales illustration"><line x1="160" y1="45" x2="160" y2="245" stroke="#facc15" stroke-width="7"/><g class="tilt"><line x1="55" y1="85" x2="265" y2="85" stroke="#facc15" stroke-width="6"/><path d="M25 160 L55 85 L85 160 Z" fill="#818cf8" opacity=".8"/><path d="M235 160 L265 85 L295 160 Z" fill="#f472b6" opacity=".8"/></g><rect x="105" y="245" width="110" height="14" rx="7" fill="#facc15"/></svg><p>Same answers. Different order. New verdict.</p></div></section>
+<section class="q reveal"><b>Research question.</b> How often does an LLM judge flip its verdict when only answer order changes, and which model holds up better?</section>
+<section class="grid reveal"><article class="card" style="--c:#facc15"><span>Judge accuracy</span><strong>0.750</strong><small>measured</small></article><article class="card" style="--c:#818cf8"><span>Flip rate</span><strong>0.917</strong><small>order change only</small></article><article class="card" style="--c:#f472b6"><span>SmolLM2</span><strong>0.875</strong><small>8 JudgeBench pairs</small></article><article class="card" style="--c:#facc15"><span>Qwen</span><strong>0.625</strong><small>same 8 pairs</small></article></section>
+<h2 class="reveal">How it works</h2><section class="steps reveal"><article class="step" style="--c:#facc15"><b>01</b><h3>Pair the answers</h3></article><article class="step" style="--c:#818cf8"><b>02</b><h3>Swap the order</h3></article><article class="step" style="--c:#f472b6"><b>03</b><h3>Ask the judge</h3></article><article class="step" style="--c:#facc15"><b>04</b><h3>Measure the flip</h3></article></section>
+<h2 class="reveal">Measured comparison</h2><section class="reveal"><table><tr><th>Method or set</th><th>Result</th><th>Reading</th></tr><tr><td>SmolLM2</td><td><b>0.875</b></td><td>8 pairs</td></tr><tr><td>Qwen</td><td><b>0.625</b></td><td>8 pairs</td></tr><tr><td>Flip rate overall</td><td><b>0.917</b></td><td>Order alone flips verdicts</td></tr></table></section>
+<section class="limit reveal"><b>Honest limits.</b> Small pair count for the model comparison. The flip result is the headline, the model ranking needs more pairs.</section>
+<footer>Built and measured by Malahil Ghauri, BS AI student at The Islamia University of Bahawalpur. Code, docs, claims ledger and reproduction notes live in the repository.<br>
+<a href="https://github.com/malahilghauri-design/llm-judge-debiasing">github.com/malahilghauri-design/llm-judge-debiasing</a></footer></main>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.1});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));</script>
+</body></html>
